@@ -113,7 +113,7 @@ GSAP is framework-agnostic, so it *could* run inside a components-v2 module. But
 
 | # | Defect | Where | Fix |
 |---|---|---|---|
-| D1 | **Contrast failures.** `LIGHT_MUTED #9CA3AF` is used for *text* (stat labels, KPI subtitles, chart ticks) at about 2.5:1 on white. Status text `#059669` (about 3.8:1) and `#D97706` (about 3.2:1) fall below 4.5:1 at the 12 px badge size. `INDIGO #6366F1` text is about 4.5:1, which is borderline | `app.py:42, 51, 259, 271` | Token split: text uses the 700 shades, fills use the 600 shades (§6.2). T-1.1 adds an automated contrast test |
+| D1 | **Contrast failures.** `LIGHT_MUTED #9CA3AF` is used for *text* (stat labels, KPI subtitles, chart ticks) at about 2.5:1 on white. Status text `#059669` (about 3.8:1) and `#D97706` (about 3.2:1) fall below 4.5:1 at the 12 px badge size. `INDIGO #6366F1` text is about 4.5:1, which is borderline | `app.py:42, 51, 259, 271` | Token split: text uses the 700 shades, fills use the 600 shades (§6.2) |
 | D2 | **Misleading line charts.** `risk_spline_chart` draws a smoothed spline through *unrelated categories* (Wnt, Notch, MYC, Prolif, Risk), and `trajectory_line_chart` draws a filled line across genes. A line implies continuity or order that does not exist. The trajectory chart also plots missing genes as 0 | `824–928` | Replace with categorical bullet bars and a z-deviation lollipop (§5.6, §5.7) |
 | D3 | **Fabricated decomposition.** For single-sample data, `longevity_bar_chart` shows "Safety / Prolif Fit / Coverage / Pathway / Overall" as if they were the longevity components. "Pathway balance" is computed only in the UI and is not part of `P.longevity_potential` | `876–881` | Show only the real composite, with its formula in a tooltip |
 | D4 | **Wrong reference in the report.** The Proliferation row uses risk bands for its flag and "<35% safe growth" as its reference. The predictor defines bands for *risk* only | `1355` | Show proliferation as informational: reference "—", flag "Info" |
@@ -370,10 +370,10 @@ Each entry lists: **Change → Look → Tech → Motion/interaction → Why → 
 ### 6.1 Tokens live in one place
 `ui/tokens.py` holds a Python dict that is the single source of truth. It emits:
 1. a CSS `:root{--sg-*}` block;
-2. `.streamlit/config.toml` values, mirrored by hand and checked by a test;
+2. `.streamlit/config.toml` values, mirrored by hand;
 3. Plotly constants for `ui/charts.py`.
 
-No component may contain a raw hex value (enforced by T-5.1's grep test).
+No component may contain a raw hex value (checked by T-5.1's lint gate).
 
 ### 6.2 Colour
 
@@ -403,7 +403,7 @@ No component may contain a raw hex value (enforced by T-5.1's grep test).
 | Series (overlays) | `#7C3AED` (active), `#475569` (solid), `#0E9F7E` (dash), `#B45309` (dot) | comparison lines | each also gets a dash style |
 | Identity tints (tiles only) | today's 7 pastel hues as 32 px icon-chip backgrounds | identity, never status | — |
 
-The contrast figures are approximate. **T-1.1 adds `tests/test_ui_tokens.py`**, which computes WCAG ratios for every text/background pair in the token map and fails below 4.5:1 (3:1 for ≥24 px or bold ≥18.66 px).
+The contrast figures are approximate. In T-1.1, check every text/background pair in the token map with a WCAG contrast checker: at least 4.5:1 (3:1 for ≥24 px or bold ≥18.66 px).
 
 ### 6.3 Typography
 *(uupm typography "Dashboard Data": mono for data, sans for labels. Keep Inter for identity; add a mono.)*
@@ -525,8 +525,7 @@ Explicitly **not proposed**: any new scoring, statistics, p-values or "AI confid
 | Rive | Needs a runtime and authored `.riv` assets | No data-driven need | **Reject** |
 | Three.js / React Three Fiber | WebGL in a component | No 3-D data; accessibility and performance cost | **Reject** (SVG glyph instead) |
 | Altair / pydeck (bundled) | Native | Not needed | Leave unused |
-| Streamlit `AppTest` (`streamlit.testing.v1`) | Native | UI smoke tests | **Use** for tests |
-| Playwright (already in the venv: `playwright` dist-info) | Dev tool | Screenshot baselines and visual regression | **Use** for QA only; no runtime dependency |
+| Playwright (already in the venv: `playwright` dist-info) | Dev tool | Screenshot baselines for visual review | **Use** for screenshots only; no runtime dependency |
 
 **Net result: zero new runtime dependencies.** The only new assets are two self-hosted font families.
 
@@ -552,7 +551,7 @@ Rules:
 ## 11. Accessibility, performance, reuse and complexity
 
 - **Accessibility:**
-  - token contrast test (T-1.1);
+  - token contrast check (T-1.1);
   - status always shown as colour, icon and text;
   - focus rings kept (`app.py:162–165, 203`) and extended to all custom controls;
   - radiogroup semantics for setup (Phase 3);
@@ -604,9 +603,7 @@ ui/ +
     cell_glyph.py           #    sg_cell_glyph(GlyphVM, key)
 static/fonts/ +             # T  Inter + JetBrains Mono woff2
 tests/test_predictor.py     # UNCHANGED
-tests/test_ui_tokens.py +   # T  contrast + no-raw-hex checks
-tests/test_ui_app.py +      # T  AppTest smoke tests (all cell types × assays × demo data)
-tests/visual/ +             # A  Playwright screenshot scripts + baselines
+tests/visual/ +             # A  Playwright screenshot scripts + baseline images
 AGENT_SYNC.md +             # both: contract change log & handoffs (§13.4)
 ```
 
@@ -706,8 +703,8 @@ New keys: `active_sample`, `section`, `prev_decision` (for the one-shot border),
 
 | | **Terminal Agent (T)** | **Antigravity Agent (A)** |
 |---|---|---|
-| Strength used | Python, refactoring, state, Plotly, tests, git integration | Visual and HTML/CSS/JS craft, with Antigravity's built-in browser for live visual checks |
-| Owns files | `app.py`, `ui/tokens.py`, `ui/theme_css.py`, `ui/css/base.css`, `ui/viewmodel.py`, `ui/state.py`, `ui/charts.py`, `.streamlit/config.toml`, `static/fonts/`, `tests/test_ui_*.py`, `README.md` (final) | `ui/css/components.css`, `ui/icons.py`, `ui/components/*`, `ui/web/*`, `tests/visual/*` |
+| Strength used | Python, refactoring, state, Plotly, git integration | Visual and HTML/CSS/JS craft, with Antigravity's built-in browser for live visual checks |
+| Owns files | `app.py`, `ui/tokens.py`, `ui/theme_css.py`, `ui/css/base.css`, `ui/viewmodel.py`, `ui/state.py`, `ui/charts.py`, `.streamlit/config.toml`, `static/fonts/`, `README.md` (final) | `ui/css/components.css`, `ui/icons.py`, `ui/components/*`, `ui/web/*`, `tests/visual/*` |
 | Never edits | A's files | T's files, `predictor.py`, `tests/test_predictor.py` |
 | Both | append-only entries in `AGENT_SYNC.md` | same |
 
@@ -725,7 +722,7 @@ New keys: `active_sample`, `section`, `prev_decision` (for the one-shot border),
 | ID | Owner | Task | Done when | Blocks |
 |---|---|---|---|---|
 | T-0.1 | T | Create the `ui/` package skeleton. Move `CSS` into `ui/css/base.css` verbatim, and move `badge`, `band_color`, `base_layout`, `card`, `cell_sphere_svg` and the chart builders into their target modules **without behaviour change** | The app renders identically, and `pytest tests/test_predictor.py` passes | all |
-| T-0.2 | T | Write `ui/viewmodel.py` (§12.3) and `ui/state.py` (§12.6), with `build_*` functions that use today's `app.py` expressions | Unit tests build every VM from demo data for 4 cell types × 3 assays | A-2.x wiring |
+| T-0.2 | T | Write `ui/viewmodel.py` (§12.3) and `ui/state.py` (§12.6), with `build_*` functions that use today's `app.py` expressions | Every VM builds from demo data for 4 cell types × 3 assays when the app runs | A-2.x wiring |
 | T-0.3 | T | **API spike** (throwaway script) to confirm the §12.4 [VERIFY] items, `st.tabs(on_change="rerun", key, .open, bind)`, `popover(icon=)`, `fontFaces` keys, sticky header, `<details>` in markdown, and dataframe/plotly `on_select` | Results recorded in `AGENT_SYNC.md` | 5.9, 5.1, 5.11 |
 | T-0.4 | T | Run the app under Linux/WSL with the existing venv. Capture Playwright baselines at 1440/1024/768/390 for 3 states (normal demo, CSC demo, imaging demo) into `tests/visual/baseline/` | PNGs committed, and they replace §3 as the visual reference | visual QA |
 | T-0.5 | T | Freeze contracts: tag `contracts-v1` | Tag exists | phase 1 |
@@ -736,11 +733,11 @@ New keys: `active_sample`, `section`, `prev_decision` (for the one-shot border),
 
 | ID | Owner | Task | Done when |
 |---|---|---|---|
-| T-1.1 | T | `ui/tokens.py` (§6.2–6.4, §7.2) plus `tests/test_ui_tokens.py` (contrast ≥4.5:1, no raw hex outside `tokens.py`) | Tests green |
+| T-1.1 | T | `ui/tokens.py` (§6.2–6.4, §7.2) | Text pairs meet contrast ≥4.5:1, and no raw hex outside `tokens.py` |
 | T-1.2 | T | Self-hosted fonts, `config.toml` theme (primaryColor `#7C3AED`, bg `#F7F8FB`, border `#E4E8EF`, font Inter), remove the Google `@import` | Fonts load offline |
 | T-1.3 | T | Rewrite `base.css` against tokens. Covers: tabs (§5.9, re-enable the indicator), buttons, popovers, inputs, dataframe, removing the nav entrance animation, the 12 px floor. `css_bundle()` is used by the printable report too | Visual check against the baseline |
 | T-1.4 | T | `charts.py: base_layout` theme (§6.5) and SVG export config (F5) | All existing charts restyled |
-| T-1.5 | T | Copy fixes: D5 "pts", D15 wording, D4 report proliferation row, "Marker coverage" | AppTest asserts the strings |
+| T-1.5 | T | Copy fixes: D5 "pts", D15 wording, D4 report proliferation row, "Marker coverage" | The new strings show in the app |
 | A-1.1 | A | Phase-1 restyle of tiles via `st-key-tile_*` (§5.2 look, label text with ✓ Selected) | Gallery and live check |
 | A-1.2 | A | Replace emoji with Material shortcodes in **A-owned** markup. Give T the label/icon list for widget labels (T applies it in `app.py`) | No emoji remain except `page_icon` |
 | **Gate 1** | T | Merge; all tests pass; screenshots at 4 widths; owner review | — |
@@ -761,7 +758,7 @@ New keys: `active_sample`, `section`, `prev_decision` (for the one-shot border),
 | A-2.10 / T-2.10 | A / T | Lever rows / dumbbell and engine caveat (§5.13, D12) |
 | A-2.11 / T-2.11 | A / T | Report card and `report_html` / export wiring, printable CSS (§5.14) |
 | A-2.12 / T-2.12 | A / T | Empty state and skeleton visuals / skeleton placement and `st.status` GEO (§5.15) |
-| **Gate 2** | T | Merge; AppTest matrix (4 cell types × 3 assays × demo, plus GEO-mock data loaded from a fixture CSV) passes; Playwright screenshots; keyboard-only walkthrough by A in the Antigravity browser |
+| **Gate 2** | T | Merge; the app renders for 4 cell types × 3 assays × demo, plus GEO-mock data loaded from a fixture CSV; Playwright screenshots; keyboard-only walkthrough by A in the Antigravity browser |
 
 **Phase 3: motion and custom components (parallel)**
 
@@ -836,9 +833,9 @@ Scores run 1–5. Priority = (impact + usability) × feasibility ÷ effort, roun
 ## 15. Definition of done (whole revamp)
 
 1. `pytest -q tests` passes. `tests/test_predictor.py` is unchanged and green. `git diff contracts-v1 -- predictor.py` is empty.
-2. The AppTest matrix renders without exceptions for 4 cell types × 3 assays on demo data, the empty state, and an uploaded CSV fixture.
+2. The app renders without exceptions for 4 cell types × 3 assays on demo data, the empty state, and an uploaded CSV fixture.
 3. Every existing feature still works: upload, presets, template download, clear, GEO fetch with error display, settings (passage, threshold, engine, model upload/path), all three tabs' content, all four downloads, and the printable report.
-4. Token tests pass. There is no raw hex outside `tokens.py` and no emoji icons.
+4. There is no raw hex outside `tokens.py` and no emoji icons.
 5. Playwright screenshots at 1440/1024/768/390 are reviewed and approved by the owner. Pages do not scroll horizontally on mobile.
 6. Keyboard-only: every control is reachable, with a visible focus ring. The reduced-motion emulation shows no animation.
 7. Rerun time on the CSC demo is no slower than the T-0.4 baseline.
@@ -850,7 +847,7 @@ Scores run 1–5. Priority = (impact + usability) × feasibility ÷ effort, roun
 
 > Read §1, §2, §6, §9, §12 and §13 first. You are the **integrator** and the owner of contracts.
 
-**Your files:** `app.py`, `ui/__init__.py`, `ui/tokens.py`, `ui/theme_css.py`, `ui/css/base.css`, `ui/viewmodel.py`, `ui/state.py`, `ui/charts.py`, `.streamlit/config.toml`, `static/fonts/`, `tests/test_ui_tokens.py`, `tests/test_ui_app.py`, `README.md`, `AGENT_SYNC.md` (you create it).
+**Your files:** `app.py`, `ui/__init__.py`, `ui/tokens.py`, `ui/theme_css.py`, `ui/css/base.css`, `ui/viewmodel.py`, `ui/state.py`, `ui/charts.py`, `.streamlit/config.toml`, `static/fonts/`, `README.md`, `AGENT_SYNC.md` (you create it).
 **Never touch:** `predictor.py`, `tests/test_predictor.py`, `archive/`, `longevity/`, and anything under `ui/components/`, `ui/web/`, `ui/icons.py`, `ui/css/components.css` or `tests/visual/`.
 
 **Environment:** the repository venv is Linux/WSL (`../.venv/bin/python`). Run `../.venv/bin/python -m pytest -q tests` and `../.venv/bin/streamlit run app.py`. Install nothing. Playwright is already in the venv.
@@ -858,12 +855,12 @@ Scores run 1–5. Priority = (impact + usability) × feasibility ÷ effort, roun
 **Ordered steps**
 1. **T-0.1** Create the `ui/` skeleton. Move code without changing behaviour. After moving, the page must render exactly as before; verify with T-0.4 screenshots taken before and after.
 2. **T-0.4** Capture baseline screenshots (1440/1024/768/390 × normal, CSC and imaging demo) into `tests/visual/baseline/`. Do this **before** any visual change; do it first if T-0.1 risks a visual diff.
-3. **T-0.2** `viewmodel.py` and `state.py` exactly as in §12.3 and §12.6. Every `build_*` reuses the current `app.py` expressions and does no new maths. Unit-test that each VM builds for 4 cell types × 3 assays.
+3. **T-0.2** `viewmodel.py` and `state.py` exactly as in §12.3 and §12.6. Every `build_*` reuses the current `app.py` expressions and does no new maths. Check in the running app that each VM builds for 4 cell types × 3 assays.
 4. **T-0.3** API spike and write the results in `AGENT_SYNC.md`. Then tag `contracts-v1` and post "contracts-v1 ready" in `AGENT_SYNC.md`. **This unblocks the Antigravity Agent's wiring.**
-5. **Phase 1:** T-1.1 → T-1.5 (tokens and contrast test, fonts and theme, `base.css` rewrite with tabs/buttons/popovers/dataframe, Plotly theme with SVG export, copy fixes D4/D5/D15).
+5. **Phase 1:** T-1.1 → T-1.5 (tokens and contrast check, fonts and theme, `base.css` rewrite with tabs/buttons/popovers/dataframe, Plotly theme with SVG export, copy fixes D4/D5/D15).
 6. **Gate 1:** merge `revamp/a-phase1`, then yours, into `revamp/integration`. Run the full tests and screenshots, and log the result.
 7. **Phase 2:** T-2.1, 2.2, 2.4–2.12 (VMs, state sync, all Plotly charts in §5.6, 5.7, 5.10–5.13, lazy tabs, GEO `st.status`, skeleton placement). Call A's render functions only through the §12 signatures.
-8. **Gate 2:** run the AppTest matrix and screenshots, then ask A for a keyboard walkthrough.
+8. **Gate 2:** check the app across 4 cell types × 3 assays, take screenshots, then ask A for a keyboard walkthrough.
 9. **Phase 3:** T-3.2, 3.3, 3.4 (wire the choice group, `prev_decision`, `GlyphVM`). **Gate 3** includes the performance check.
 10. **Phase 4:** T-4.1–4.5. Do T-4.3 and T-4.6 only after the owner approves.
 11. **Phase 5:** T-5.1, T-5.3, and T-5.4 (a PR only when the owner asks; never push to `main`).
