@@ -1,0 +1,254 @@
+/* ==========================================================================
+   Stemgerm Lumen — component styles (owner: Antigravity Agent)
+   Plan §6, §7, §12.2. Rules:
+   - Only .sgc-* classes, plus the agreed keyed-container bridges in §12.5.
+   - Only var(--sg-*) tokens; raw hex lives in ui/tokens.py (Terminal Agent).
+   - No entrance animation on anything that re-renders every rerun (§7.1).
+   ========================================================================== */
+
+/* ---------- Primitives ---------- */
+.sgc-icon { flex-shrink: 0; vertical-align: -0.15em; }
+
+.sgc-card {
+  background: var(--sg-surface);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius-card);
+  box-shadow: var(--sg-elev-1);
+  padding: var(--sg-space-5);
+}
+
+.sgc-eyebrow {
+  font-family: var(--sg-font-mono);
+  font-size: 12px; font-weight: 600; line-height: 1.3;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--sg-text-muted);
+}
+
+.sgc-mono { font-family: var(--sg-font-mono); font-variant-ligatures: none; }
+.sgc-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.sgc-muted { color: var(--sg-text-muted); }
+
+/* Tone helpers: text uses the 700 shade, fills the 600 shade, backgrounds the 50 tint. */
+.sgc-tone-safe    { --tone-fg: var(--sg-safe-700);    --tone-fill: var(--sg-safe-600);    --tone-bg: var(--sg-safe-50); }
+.sgc-tone-caution { --tone-fg: var(--sg-caution-700); --tone-fill: var(--sg-caution-600); --tone-bg: var(--sg-caution-50); }
+.sgc-tone-risk    { --tone-fg: var(--sg-risk-700);    --tone-fill: var(--sg-risk-600);    --tone-bg: var(--sg-risk-50); }
+.sgc-tone-neutral { --tone-fg: var(--sg-neutral-700); --tone-fill: var(--sg-text-faint);  --tone-bg: var(--sg-neutral-50); }
+.sgc-tone-brand   { --tone-fg: var(--sg-brand-700);   --tone-fill: var(--sg-brand);       --tone-bg: var(--sg-brand-50); }
+
+.sgc-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap;
+  color: var(--tone-fg); background: var(--tone-bg);
+}
+
+.sgc-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--sg-border); background: var(--sg-surface);
+  font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--sg-text-2);
+  white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.sgc-chip b { font-weight: 600; color: var(--sg-text); }
+.sgc-chip .sgc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone-fill); flex-shrink: 0; }
+.sgc-chip.sgc-tone-safe, .sgc-chip.sgc-tone-caution, .sgc-chip.sgc-tone-risk { border-color: transparent; background: var(--tone-bg); color: var(--tone-fg); }
+.sgc-chip.sgc-tone-safe b, .sgc-chip.sgc-tone-caution b, .sgc-chip.sgc-tone-risk b { color: inherit; }
+.sgc-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.sgc-callout {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px; border-radius: 12px;
+  background: var(--tone-bg); color: var(--sg-text);
+  border: 1px solid color-mix(in srgb, var(--tone-fill) 28%, transparent);
+  font-size: 14px; line-height: 1.5;
+}
+.sgc-callout > .sgc-icon { color: var(--tone-fg); margin-top: 2px; }
+.sgc-callout b { color: var(--tone-fg); }
+
+/* Accessible tooltip: focusable trigger + role=tooltip bubble (hover OR keyboard focus). */
+.sgc-tip { position: relative; display: inline-flex; cursor: help; border-radius: 6px; }
+.sgc-tip:focus-visible { outline: 3px solid var(--sg-focus); outline-offset: 2px; }
+.sgc-tip > [role="tooltip"] {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px);
+  width: max-content; max-width: 260px; z-index: 30;
+  padding: 8px 10px; border-radius: 8px;
+  background: var(--sg-ink); color: var(--sg-on-ink);
+  font-size: 12px; font-weight: 500; line-height: 1.45; text-transform: none; letter-spacing: 0;
+  font-family: var(--sg-font-sans); white-space: normal; text-align: left;
+  box-shadow: var(--sg-elev-2);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--sg-dur-1) var(--sg-ease-standard), transform var(--sg-dur-1) var(--sg-ease-standard), visibility 0s linear var(--sg-dur-1);
+}
+.sgc-tip:hover > [role="tooltip"], .sgc-tip:focus-visible > [role="tooltip"], .sgc-tip:focus-within > [role="tooltip"] {
+  opacity: 1; visibility: visible; transform: translate(-50%, 0);
+  transition: opacity var(--sg-dur-1) var(--sg-ease-standard), transform var(--sg-dur-1) var(--sg-ease-standard), visibility 0s;
+}
+
+.sgc-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.35;
+  color: var(--sg-brand-700); background: var(--sg-brand-50);
+}
+
+/* ---------- Coverage meter (A-2.4, plan §5.4) ---------- */
+.sgc-coverage { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.sgc-coverage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.sgc-coverage-meter { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; max-width: 360px; }
+.sgc-coverage-meter > span { height: 8px; border-radius: 2px; background: var(--sg-safe-600); }
+.sgc-coverage-meter > span.is-missing {
+  background: repeating-linear-gradient(135deg, var(--sg-caution-600) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1px var(--sg-caution-600);
+}
+.sgc-coverage .sgc-chip-row .sgc-chip { font-family: var(--sg-font-mono); font-size: 12px; padding: 2px 8px; }
+
+/* ---------- Decision Hero (A-2.5, plan §5.5) ---------- */
+.sgc-hero {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sg-space-6);
+  padding: var(--sg-space-6);
+  background: var(--sg-surface); border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius-card); box-shadow: var(--sg-elev-1);
+  position: relative; isolation: isolate;
+}
+.sgc-verdict { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sgc-verdict-word {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 36px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em;
+  color: var(--tone-fg); margin: 0;
+}
+.sgc-verdict-sentence { font-size: 15px; line-height: 1.55; color: var(--sg-text-2); margin: 0; }
+.sgc-verdict-sentence b { color: var(--sg-text); font-weight: 600; }
+.sgc-verdict-sentence .sgc-mono { font-size: 14px; color: var(--sg-ink); font-weight: 500; overflow-wrap: anywhere; }
+
+/* Band scale (risk indicator) */
+.sgc-bandscale { display: flex; flex-direction: column; gap: 6px; }
+.sgc-bandscale-track {
+  position: relative; height: 12px; border-radius: 999px; overflow: visible;
+  background: linear-gradient(90deg,
+    var(--sg-safe-50) 0 var(--t1), var(--sg-caution-50) var(--t1) var(--t2), var(--sg-risk-50) var(--t2) 100%);
+  box-shadow: inset 0 0 0 1px var(--sg-border);
+}
+.sgc-bandscale-track::before, .sgc-bandscale-track::after {
+  content: ""; position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--sg-border-strong);
+}
+.sgc-bandscale-track::before { left: var(--t1); }
+.sgc-bandscale-track::after { left: var(--t2); }
+.sgc-bandscale-ghost {
+  position: absolute; top: 2px; width: 2px; height: 8px; margin-left: -1px; border-radius: 1px;
+  background: var(--sg-text-faint);
+}
+.sgc-bandscale-marker {
+  position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: var(--tone-fill); box-shadow: 0 0 0 3px var(--sg-surface), var(--sg-elev-1);
+}
+.sgc-bandscale-labels { position: relative; height: 18px; font-size: 12px; font-weight: 500; color: var(--sg-text-muted); }
+.sgc-bandscale-labels > span { position: absolute; top: 0; white-space: nowrap; }
+.sgc-bandscale-labels > span:nth-child(1) { left: 0; }
+.sgc-bandscale-labels > span:nth-child(2) { left: calc((var(--t1) + var(--t2)) / 2); transform: translateX(-50%); }
+.sgc-bandscale-labels > span:nth-child(3) { right: 0; }
+
+.sgc-drivers { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sgc-drivers .sgc-chip { font-variant-numeric: tabular-nums; }
+
+/* Metric cards */
+.sgc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+.sgc-metric {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 16px 16px 18px; border-radius: 12px;
+  background: var(--sg-surface); border: 1px solid var(--sg-border);
+  transition: box-shadow var(--sg-dur-2) var(--sg-ease-standard), border-color var(--sg-dur-2) var(--sg-ease-standard);
+}
+.sgc-metric:hover { box-shadow: var(--sg-elev-2); border-color: var(--sg-border-strong); }
+.sgc-metric-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; min-height: 22px; }
+.sgc-metric-top .sgc-tip, .sgc-metric-top .sgc-tag { flex-shrink: 0; }
+.sgc-metric-label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--sg-text-muted); }
+.sgc-metric-value { font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: var(--sg-ink); }
+.sgc-metric-value small { font-size: 16px; font-weight: 600; color: var(--sg-text-muted); margin-left: 2px; letter-spacing: 0; }
+.sgc-metric-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--tone-fg); }
+.sgc-metric-bullet { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--sg-surface-2); }
+.sgc-metric-bullet > i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); background: var(--tone-fill); }
+.sgc-metric-bullet > b { position: absolute; top: -2px; bottom: 0; width: 2px; margin-left: -1px; background: var(--sg-ink); opacity: .35; }
+
+.sgc-hero-foot { grid-column: 1 / -1; font-size: 12px; line-height: 1.5; color: var(--sg-text-muted); border-top: 1px solid var(--sg-border); padding-top: 12px; }
+
+/* One-shot animated border on decision change (React Bits StarBorder idea, CSS-only).
+   Adapted from React Bits <StarBorder>, MIT + Commons Clause. Runs once, never loops. */
+@property --sg-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.sgc-hero.is-changed::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; z-index: -1;
+  background: conic-gradient(from var(--sg-angle), transparent 0 70%, var(--tone-fill) 85%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: sgc-sweep var(--sg-dur-5) linear 1 both;
+}
+@keyframes sgc-sweep { from { --sg-angle: 0deg; opacity: 1; } 85% { opacity: 1; } to { --sg-angle: 360deg; opacity: 0; } }
+
+/* ---------- Skeleton (A-2.12) ---------- */
+.sgc-skeleton { display: grid; gap: 12px; opacity: 0; animation: sgc-appear 1ms linear 300ms forwards; }
+.sgc-skel { border-radius: 10px; background: linear-gradient(90deg, var(--sg-surface-3) 0 40%, var(--sg-surface-2) 50%, var(--sg-surface-3) 60% 100%); background-size: 300% 100%; animation: sgc-shimmer 1.2s linear infinite; }
+@keyframes sgc-appear { to { opacity: 1; } }
+@keyframes sgc-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* ---------- Setup tiles bridge (A-1.1, plan §5.2) ----------
+   Styles the existing st.button tiles inside keyed containers tile_<key> / tile_active_<key>.
+   Identity hue is only an icon-chip tint (--tile-hue); status colours are never used here. */
+div[class*="st-key-tile_"] button {
+  height: 76px !important; width: 100%;
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important;
+  gap: 12px; text-align: left !important; white-space: pre-line !important;
+  padding: 10px 14px !important; border-radius: var(--sg-radius-card) !important;
+  background: var(--sg-surface) !important; border: 1px solid var(--sg-border) !important;
+  box-shadow: none !important; transform: none !important;
+  transition: box-shadow var(--sg-dur-2) var(--sg-ease-standard), border-color var(--sg-dur-2) var(--sg-ease-standard), background-color var(--sg-dur-2) var(--sg-ease-standard) !important;
+}
+div[class*="st-key-tile_"] button:hover { box-shadow: var(--sg-elev-2) !important; border-color: var(--sg-border-strong) !important; }
+div[class*="st-key-tile_"] button:focus-visible { outline: 3px solid var(--sg-focus) !important; outline-offset: 2px; }
+/* Streamlit wraps [icon][label] in an inline span: make it a row so the icon chip sits beside the text. */
+div[class*="st-key-tile_"] button > div { width: 100%; justify-content: flex-start !important; }
+div[class*="st-key-tile_"] button span[data-has-shortcut] {
+  display: flex !important; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-width: 0;
+}
+div[class*="st-key-tile_"] button [data-testid="stMarkdownContainer"] { text-align: left; min-width: 0; flex: 1; }
+div[class*="st-key-tile_"] button p { margin: 0 !important; font-size: 12px !important; line-height: 1.35 !important; color: var(--sg-text-muted) !important; font-weight: 500 !important; overflow: hidden; text-overflow: ellipsis; }
+div[class*="st-key-tile_"] button p strong { display: inline; font-size: 14px; font-weight: 600; color: var(--sg-ink); }
+/* Material icon rendered by the button's icon= argument */
+div[class*="st-key-tile_"] button [data-testid="stIconMaterial"] {
+  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+  color: var(--sg-ink); background: color-mix(in srgb, var(--tile-hue, var(--sg-brand)) 16%, var(--sg-surface));
+}
+div[class*="st-key-tile_active_"] button {
+  background: var(--sg-brand-50) !important; border-color: var(--sg-brand) !important;
+  box-shadow: 0 0 0 1px var(--sg-brand) inset, var(--sg-elev-1) !important;
+}
+div[class*="st-key-tile_active_"] button [data-testid="stIconMaterial"] { color: var(--sg-brand-700); }
+div.st-key-tile_pluripotent { --tile-hue: var(--sg-hue-pluripotent); }
+div.st-key-tile_msc        { --tile-hue: var(--sg-hue-msc); }
+div.st-key-tile_csc        { --tile-hue: var(--sg-hue-csc); }
+div.st-key-tile_pgclc      { --tile-hue: var(--sg-hue-pgclc); }
+div.st-key-tile_bulk       { --tile-hue: var(--sg-hue-bulk); }
+div.st-key-tile_sc         { --tile-hue: var(--sg-hue-sc); }
+div.st-key-tile_imaging    { --tile-hue: var(--sg-hue-imaging); }
+
+/* ---------- Responsive (plan §10) ---------- */
+@media (max-width: 1023px) {
+  .sgc-hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .sgc-hero { padding: var(--sg-space-4); gap: var(--sg-space-5); }
+  .sgc-verdict-word { font-size: 30px; }
+  .sgc-metric-value { font-size: 28px; }
+  .sgc-card { padding: var(--sg-space-4); }
+  div[class*="st-key-tile_"] button { height: 64px !important; padding: 8px 10px !important; }
+}
+@media (max-width: 359px) {
+  .sgc-metrics { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Motion safety: JS modules also check prefers-reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  .sgc-hero.is-changed::before { animation: none; display: none; }
+  .sgc-skel { animation: none; }
+  .sgc-skeleton { animation: none; opacity: 1; }
+}
