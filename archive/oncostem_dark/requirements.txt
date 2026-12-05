@@ -1,0 +1,9 @@
+streamlit>=1.50
+pandas>=2.0
+numpy>=1.26
+plotly>=5.20
+qrcode[pil]>=7.4
+pillow>=10.0
+python-barcode>=0.15   # Code 128 barcode on the certificate (optional; hidden if missing)
+joblib>=1.3            # loading .pkl / .joblib trained models
+scikit-learn>=1.4      # optional: only needed for scikit-learn .pkl models
