@@ -384,3 +384,12 @@ div[data-testid="stPopoverBody"] { border-radius: var(--sg-r-lg) !important; box
   header, div[data-baseweb="tab-list"], .stApp { background: #fff !important; }
   div[data-baseweb="tab-list"] { display: none !important; }
 }
+
+/* A-1.1 tiles: no mid-word wrapping at mid widths (defect seen at 1024 px); icon stacks above text */
+div[class*="st-key-tile_"] button p { overflow-wrap: normal !important; word-break: normal !important; hyphens: none; }
+@media (max-width: 1280px) and (min-width: 641px) {
+  div[class*="st-key-tile_"] button > div { flex-direction: column !important; gap: 4px !important; }
+  div[class*="st-key-tile_"] button p { font-size: .72rem !important; }
+  div[class*="st-key-tile_"] button p strong { font-size: .8rem !important; }
+  div[class*="st-key-tile_"] button { padding: .45rem .3rem !important; }
+}

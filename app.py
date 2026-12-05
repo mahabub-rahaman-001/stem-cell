@@ -198,7 +198,7 @@ for col, (kind, key, ic, title, sub) in zip(list(ct_cols) + list(as_cols), TILE_
     wrap_cls = f"tile_{key}" + (f" tile_active_{key}" if is_active else "")
     with col, st.container(key=wrap_cls):
         st.button(
-            f"**{title}**\n{sub}",
+            f"**{title}**\n{'✓ Selected' if is_active else sub}",
             icon=ic,
             key=f"btn_{kind}_{key}",
             width="stretch",

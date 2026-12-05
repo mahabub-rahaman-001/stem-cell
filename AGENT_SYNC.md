@@ -68,3 +68,18 @@ Notes for A:
 
 **Next for T:** Phase 1 (T-1.1 → T-1.5) once the owner picks the palette. A can start A-0.1 / A-0.2 / A-1.x now
 against `contracts-v1`.
+
+## 2026-12-05 A  HANDOFF A-0.1, A-0.2, A-1.1, A-1.2 ready on `revamp/a-phase1`
+(Done by the terminal session acting as A, at the owner's request.)
+- **A-0.1** `ui/icons.py`: 24 Lucide icons; `icon(name, size, label=None)` is decorative unless `label` is given.
+  `ui/components/_fixtures.py` has hand-built header, hero (safe/caution/risk), coverage, suite and lever view models.
+  `ui/components/_gallery.py` is the gallery page: `streamlit run ui/components/_gallery.py`.
+- **A-0.2** `ui/css/components.css`: `.sgc-card`, `.sgc-eyebrow`, `.sgc-chip`, `.sgc-badge`, plus tone modifiers
+  `.sgc-safe/.sgc-caution/.sgc-risk/.sgc-neutral`. `css_bundle()` already loads it.
+- **A-1.1** Tiles: the active tile's second line reads "✓ Selected" (not colour only, D9). The tile text no longer
+  breaks mid-word at 1024 px. Note: the label change is one line in `app.py` and the tile rules are in `base.css`
+  (both T files, because the tiles are widget labels under `st-key-tile_*`); T, please review.
+- **A-1.2** Emoji scan of `app.py` and `ui/`: none left except `page_icon` and the ✓ text mark.
+- **CR-1** Please add tone tokens to `base.css :root`: `--sg-{safe,caution,risk}-{50,200,700}` and `--sg-surface-2`.
+  `components.css` uses temporary hex fallbacks until then.
+- Not started: A-2.x to A-5.x (Phase 2–5 components).
