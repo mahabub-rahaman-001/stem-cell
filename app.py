@@ -31,6 +31,8 @@ from ui.state import (
     clear_data, init_state, load_preset, on_upload, pick_accession, request_fetch, run_fetch, select_assay, select_cell_type,
 )
 from ui.theme_css import css_bundle, inject_css
+import ui.viewmodel as VMB
+from ui.state import DEFAULTS
 from ui.tokens import *  # noqa: F401,F403  (colour names used by inline HTML; removed as components take over)
 
 # --------------------------------------------------------------------------- #
@@ -817,6 +819,38 @@ with tab_opt:
         d2.download_button("Report .json", json.dumps(full_json, indent=2, default=str), f"stemgerm_{signature[:8]}.json", "application/json", icon=":material/data_object:", width="stretch")
         d3.download_button("QR .png", qr_bytes, f"{report_id}_qr.png", "image/png", icon=":material/qr_code_2:", width="stretch")
         d4.download_button("Print report", printable, f"{report_id}.html", "text/html", icon=":material/print:", width="stretch", type="primary")
+
+# --------------------------------------------------------------------------- #
+# View models (plan §12.3, T-0.2). Built on every run so Phase 2 render_* calls can use them.
+# --------------------------------------------------------------------------- #
+VM = {
+    "header": VMB.build_header_vm(
+        source=str(st.session_state.source), runtime=res.runtime, passage=passage, z_thr=z_thr,
+        signature=signature, is_demo=str(st.session_state.source).startswith("Demo"), defaults=DEFAULTS,
+    ),
+    "setup": VMB.build_setup_vm(cell_type=cell_type, assay=assay, data_kind=data_kind, geo=geo),
+    "sample_bar": VMB.build_sample_bar_vm(results=results, rank_df=rank_df, active=res.sample),
+    "hero": VMB.build_hero_vm(
+        res=res, results=results, decision=decision, rank_no=rank_no, n_items=n_items, prolif=prolif,
+        tumor=tumor, longevity=longevity, age=age, top_drivers=top_drivers, z_thr=z_thr, is_img=is_img,
+        cell_type=cell_type, z_series=z_series, prev_decision=st.session_state.prev_decision,
+    ),
+    "coverage": VMB.build_coverage_vm(core_list=core_list, missing=missing, confidence=confidence, is_img=is_img),
+    "suites": VMB.build_suites_vm(
+        suites=suites, gm=gm, z_thr=z_thr, cell_type=cell_type, score_assay=score_assay, is_img=is_img,
+        cell_line_label=cell_line_label,
+    ),
+    "levers": VMB.build_levers_vm(plan=plan, total_gain=total_gain),
+}
+VM["report"] = VMB.build_report_vm(
+    report_id=report_id, sample=sample, cell_line_label=cell_line_label, payload=payload,
+    source=str(st.session_state.source), age=age, prolif=prolif, tumor=tumor, band=band, longevity=longevity,
+    marker_rows=[
+        VMB.build_marker_row(k=k, gm=gm, z_thr=z_thr, cell_type=cell_type, score_assay=score_assay, is_img=is_img)
+        for k in rows_src["gene"]
+    ],
+    missing=missing, runtime=res.runtime, signature=signature, qr64=qr64, bar_uri=bar_uri, is_img=is_img,
+)
 
 # --------------------------------------------------------------------------- #
 # Footer

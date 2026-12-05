@@ -24,7 +24,19 @@ DEFAULTS = {
     "z_thr": 1.0,
     "runtime_choice": P.RUNTIME_MOCK,
     "model_path_input": "stemgerm_model.pkl",
+    # New keys (plan §12.6). Not read by the UI until their Phase 2/3 tasks wire them.
+    "active_sample": None,      # single source of truth for the selected sample (T-2.2)
+    "section": "Candidates",    # active analysis tab (T-2.7)
+    "prev_decision": None,      # last rendered decision, for the one-shot border (T-3.3)
+    "rank_filter": "All",       # ranking table filter (T-2.8)
+    "marker_query": "",         # biomarker search text (A-2.9 / T-2.9)
+    "chart_view_map": "Map",    # candidates view: "Map" or "Bars" (T-2.8)
+    "pathway_view": "Bullets",  # pathway view: "Bullets" or "Radar" (T-2.9)
+    "compare_pair": None,       # (sample_a, sample_b) for the compare drawer (T-4.4)
 }
+
+NEW_KEYS = ("active_sample", "section", "prev_decision", "rank_filter", "marker_query",
+            "chart_view_map", "pathway_view", "compare_pair")
 
 
 def set_data(csv_bytes: bytes | None, source: str | None, kind: str | None, geo: dict | None = None) -> None:
