@@ -393,3 +393,23 @@ div[class*="st-key-tile_"] button p { overflow-wrap: normal !important; word-bre
   div[class*="st-key-tile_"] button p strong { font-size: .8rem !important; }
   div[class*="st-key-tile_"] button { padding: .45rem .3rem !important; }
 }
+
+/* ---------- T-1.1 / CR-1 semantic tokens (current blue palette; owner has not switched to violet) ---------- */
+:root {
+  --sg-brand: #1E40AF; --sg-brand-50: #EAF0FF; --sg-brand-700: #1E3A8A;
+  --sg-surface: #FFFFFF; --sg-surface-2: #F1F5F9; --sg-surface-3: #E2E8F0;
+  --sg-border-strong: #C9D3E6; --sg-focus: rgba(59,130,246,.55); --sg-on-ink: #FFFFFF;
+  --sg-text: #0F172A; --sg-text-2: #334155; --sg-text-muted: #5B6478; --sg-text-faint: #6B7489;
+  --sg-safe-50: #ECFDF5; --sg-safe-600: #059669; --sg-safe-700: #047857;
+  --sg-caution-50: #FFFBEB; --sg-caution-600: #D97706; --sg-caution-700: #B45309;
+  --sg-risk-50: #FFF1F2; --sg-risk-600: #E11D48; --sg-risk-700: #BE123C;
+  --sg-neutral-50: #F8FAFC; --sg-neutral-700: #334155;
+  --sg-hue-pluripotent: #059669; --sg-hue-msc: #0284C7; --sg-hue-csc: #7C3AED; --sg-hue-pgclc: #EA580C;
+  --sg-hue-bulk: #D97706; --sg-hue-sc: #2563EB; --sg-hue-imaging: #DB2777;
+  --sg-elev-1: 0 1px 2px rgba(15,30,74,.05), 0 2px 8px rgba(15,30,74,.04);
+  --sg-elev-2: 0 2px 4px rgba(15,30,74,.04), 0 12px 28px rgba(15,30,74,.08);
+  --sg-radius-card: 16px; --sg-space-4: 16px; --sg-space-5: 20px; --sg-space-6: 24px;
+  --sg-dur-1: 120ms; --sg-dur-2: 160ms; --sg-dur-5: 1200ms; --sg-ease-standard: cubic-bezier(.2,.8,.2,1);
+  --sg-font-sans: 'Fira Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --sg-font-mono: 'Fira Code', ui-monospace, Menlo, monospace;
+}

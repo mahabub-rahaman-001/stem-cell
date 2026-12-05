@@ -1,57 +1,77 @@
-"""Hand-built view models for the component gallery (plan §13.2). Owner: Antigravity Agent."""
+"""Hand-built fixture view models for the component gallery (dev only, never imported by app.py).
 
+Values are plausible placeholders shaped like the demo presets, NOT outputs of the predictor.
+They exist so components can be built and reviewed before the Terminal Agent's view-model
+builders are wired.
+"""
 from __future__ import annotations
 
 from ui.viewmodel import (
-    BandScaleVM, Chip, CoverageVM, DriverChip, GlyphVM, HeaderVM, HeroVM, LeverVM, MarkerRowVM, MetricVM, SuiteVM,
+    BandScaleVM, CoverageVM, DriverChip, GlyphVM, HeroVM, MetricVM,
 )
 
-HEADER = HeaderVM(
-    title="Stemgerm", subtitle="Stem-cell & IVG safety QC", settings_modified=True,
-    chips=[
-        Chip("Source", "Demo: hESC / iPSC bulk", "caution"), Chip("Engine", "Mock Diagnostic Engine"),
-        Chip("Passage", "P20", mono=True), Chip("Threshold", "|z| ≥ 1.0", mono=True), Chip("MD5", "6180add9", mono=True),
-    ],
-)
+LONGEVITY_TIP = ("Heuristic: 0.65 × (100 − risk) + 0.35 × proliferation fit, scaled by marker "
+                 "coverage. Not a validated measure.")
+AGE_TIP = "Heuristic culture-adaptation estimate in passages. Not a validated measure."
+REF_NOTE = "Reference: hESC / iPSC · H1 and H9 bulk RNA-seq, GEO GSE75748 · Mock Diagnostic Engine (validation mode)"
 
 
-def _hero(decision: str, band: str, label: str, risk: float, prolif: float, longevity: float) -> HeroVM:
+def _metrics(risk: float, prolif: float, longevity: float, mol_p: float, passage: int, tone: str) -> list[MetricVM]:
+    diff = risk - 35.0
+    lg = longevity - 70.0
+    dp = mol_p - passage
+    return [
+        MetricVM("tumorigenicity", "Tumorigenicity", risk, "%", ".1f",
+                 f"{'+' if diff > 0 else '−'}{abs(diff):.1f} pts {'above' if diff > 0 else 'below'} 35 safe limit",
+                 tone, bullet=(risk, [35.0, 65.0])),
+        MetricVM("proliferation", "Proliferation / growth", prolif, "%", ".1f", "Informational", "neutral",
+                 bullet=(prolif, [])),
+        MetricVM("longevity", "Longevity potential", longevity, "%", ".1f",
+                 f"{'+' if lg >= 0 else '−'}{abs(lg):.0f} pts vs 70 target", "safe" if lg >= 0 else "caution",
+                 tag="Heuristic", tooltip=LONGEVITY_TIP, bullet=(longevity, [70.0])),
+        MetricVM("culture_age", "Molecular culture age", mol_p, "P", ".1f",
+                 f"{'+' if dp > 0 else '−' if dp < 0 else '±'}{abs(dp):.1f}p vs actual P{passage}",
+                 "caution" if dp > 2 else "neutral", tag="Heuristic", tooltip=AGE_TIP),
+    ]
+
+
+def hero(case: str = "risk", changed: bool = False) -> HeroVM:
+    if case == "safe":
+        return HeroVM(
+            sample="iPSC_line_A", decision="Advance", band="safe", band_label="Safe Growth", rank=1, n=3,
+            risk=18.6, band_scale=BandScaleVM(18.6, [21.3, 72.4]),
+            metrics=_metrics(18.6, 51.2, 84.9, 20.4, 20, "safe"),
+            drivers=[], reference_note=REF_NOTE,
+            glyph=GlyphVM("safe", {"Wnt Signaling": 44.0, "Notch Signaling": 47.5, "MYC Targets": 46.1}),
+            decision_changed=changed,
+        )
+    if case == "caution":
+        return HeroVM(
+            sample="PGCLC_d4_sorted_B", decision="Review", band="caution", band_label="Moderate Risk", rank=2, n=3,
+            risk=47.9, band_scale=BandScaleVM(47.9, [14.2, 81.0]),
+            metrics=_metrics(47.9, 58.4, 64.0, 24.8, 20, "caution"),
+            drivers=[DriverChip("NANOS3", "NANOS3", -1.4, "caution", "Germ-cell RNA-binding protein that protects PGC identity."),
+                     DriverChip("SOX2", "SOX2", 1.1, "risk", "Partners with OCT4 to drive self-renewal; switched off in human germ cells.")],
+            reference_note=REF_NOTE.replace("hESC / iPSC · H1 and H9 bulk RNA-seq, GEO GSE75748",
+                                            "PGCLCs · Sorted day-3.5 hPGCLCs, GEO GSE157475"),
+            glyph=GlyphVM("caution", {"Wnt Signaling": 52.0, "Notch Signaling": 58.2, "MYC Targets": 49.0}),
+            decision_changed=changed,
+        )
     return HeroVM(
-        sample=f"demo_{band}", decision=decision, band=band, band_label=label, rank=2, n=3, risk=risk,
-        band_scale=BandScaleVM(value=risk, others=[18.0, 71.5]),
-        metrics=[
-            MetricVM("risk", "Tumorigenicity", risk, "%", ".1f", f"{risk - 35:+.1f} pts vs 35 safe limit", band, tag=label, bullet=(risk, [35.0, 65.0])),
-            MetricVM("prolif", "Proliferation / growth", prolif, "%", ".1f", "Informational", "neutral", bullet=(prolif, [])),
-            MetricVM("longevity", "Longevity potential", longevity, "%", ".1f", f"{longevity - 70:+.0f} pts vs 70 % target",
-                     "safe" if longevity >= 70 else "caution", tag="Heuristic", bullet=(longevity, [70.0])),
-            MetricVM("age", "Molecular culture age", 24.3, "", ".1f", "Actual P20 · Δ +4.3p", "neutral", tag="Heuristic"),
-        ],
-        drivers=[DriverChip("MYC", "c-MYC ▲ +2.1σ", 2.1, "risk", "Oncogenic driver"),
-                 DriverChip("TP53", "p53 ▼ −1.4σ", -1.4, "caution", "Tumour suppressor")],
-        reference_note="Reference: hESC / iPSC · H1 and H9 bulk RNA-seq, GEO GSE75748",
-        glyph=GlyphVM(band=band, pathways={"Wnt": 52.0, "Notch": 47.0, "MYC": risk}),
-        decision_changed=False,
+        sample="iPSC_line_C_p42", decision="Exclude", band="risk", band_label="High Risk", rank=3, n=3,
+        risk=72.4, band_scale=BandScaleVM(72.4, [18.6, 21.3]),
+        metrics=_metrics(72.4, 81.7, 31.5, 33.9, 20, "risk"),
+        drivers=[DriverChip("MYC", "c-MYC", 2.1, "risk", "Master growth regulator; overexpression is a strong transformation signal."),
+                 DriverChip("BCL2", "BCL2", 1.9, "risk", "Blocks apoptosis at the mitochondrial membrane."),
+                 DriverChip("TP53", "p53", -1.4, "risk", "Genome guardian; loss removes the brake on damaged, dividing cells.")],
+        reference_note=REF_NOTE,
+        glyph=GlyphVM("risk", {"Wnt Signaling": 71.0, "Notch Signaling": 56.3, "MYC Targets": 78.8}),
+        decision_changed=changed,
     )
 
 
-HEROES = {
-    "safe": _hero("Advance", "safe", "Safe Growth", 22.4, 41.0, 81.0),
-    "caution": _hero("Review", "caution", "Moderate Risk", 48.9, 58.2, 63.0),
-    "risk": _hero("Exclude", "risk", "High Risk", 72.4, 74.3, 44.7),
-}
-
-COVERAGE = CoverageVM(present=9, total=12, level="Moderate", missing_labels=["NANOG", "LIN28A", "HES1"], is_imaging=False)
-
-SUITE = SuiteVM(
-    name="Oncogenes & suppressors", icon="shield", baseline_label="vs hESC / iPSC baseline", flagged=2,
-    rows=[
-        MarkerRowVM("MYC", "c-MYC", "MYC", "Oncogenic transcription factor.", "log2 9.80 · z +2.10", 2.1, "High", "risk", "Nucleus", "baseline log2 8.10 ± 0.80"),
-        MarkerRowVM("TP53", "p53", "TP53", "Guardian of the genome.", "log2 6.20 · z −1.40", -1.4, "Low", "caution", "Nucleus", "baseline log2 7.30 ± 0.80"),
-        MarkerRowVM("BCL2", "BCL2", "", "Anti-apoptotic regulator.", "log2 5.10 · z +0.20", 0.2, "Normal", "neutral", "Mitochondria", "baseline log2 5.00 ± 0.60"),
-    ],
-)
-
-LEVERS = [
-    LeverVM("MYC Drive", "activity", "MYC, NPM1, ODC1, CDK4", "Use c-MYC-free reprogramming; re-derive clone", 17.7, 39.0),
-    LeverVM("Anti-Apoptosis", "flask", "BCL2, BCL2L1", "Check 20q11.21 amplification; karyotype", 10.0, 22.0),
-]
+def coverage(missing: int = 3) -> CoverageVM:
+    labels = ["BCL2", "AXIN2", "HES1", "NOTCH1", "CCND1"][:missing]
+    present = 12 - missing
+    level = "High" if present / 12 >= 0.9 else "Moderate" if present / 12 >= 0.6 else "Low"
+    return CoverageVM(present=present, total=12, level=level, missing_labels=labels, is_imaging=False)
