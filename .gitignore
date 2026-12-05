@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 .streamlit/secrets.toml
 .venv-win/
+stem-cell/
+stem-cell-1/
